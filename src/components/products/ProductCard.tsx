@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ShoppingCart, Star } from "lucide-react";
 import { Product } from "@/types/database";
 import { useCartStore } from "@/store/cart";
-import { formatPrice } from "@/lib/constants";
+import { usePrice } from "@/hooks/usePrice";
 import Button from "@/components/ui/Button";
 
 interface ProductCardProps {
@@ -20,6 +20,7 @@ export default function ProductCard({
   reviewCount = 0,
 }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const { format } = usePrice();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -90,11 +91,11 @@ export default function ProductCard({
           <div className="flex items-center justify-between mt-2">
             <div className="flex items-center gap-2">
               <span className="text-lg font-semibold text-terracotta-700">
-                {formatPrice(product.price)}
+                {format(product.price)}
               </span>
               {product.compare_at_price && (
                 <span className="text-sm text-earth-400 line-through">
-                  {formatPrice(product.compare_at_price)}
+                  {format(product.compare_at_price)}
                 </span>
               )}
             </div>

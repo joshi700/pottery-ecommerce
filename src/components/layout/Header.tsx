@@ -17,6 +17,7 @@ import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
 import { createClient } from "@/lib/supabase/client";
 import { SITE_NAME } from "@/lib/constants";
+import CountrySelector from "./CountrySelector";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -134,6 +135,9 @@ export default function Header() {
 
           {/* Right Side Icons */}
           <div className="flex items-center space-x-4">
+            {/* Country Selector */}
+            <CountrySelector />
+
             {/* Search */}
             <button
               className="p-2 text-earth-600 hover:text-terracotta-600 transition-colors"

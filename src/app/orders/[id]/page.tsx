@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, CheckCircle, Package, Truck, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { formatPrice, ORDER_STATUS, PAYMENT_STATUS } from "@/lib/constants";
+import { ORDER_STATUS, PAYMENT_STATUS } from "@/lib/constants";
+import PriceDisplay from "@/components/ui/PriceDisplay";
 
 interface OrderDetailPageProps {
   params: Promise<{ id: string }>;
@@ -209,12 +210,12 @@ export default async function OrderDetailPage({
                       Quantity: {item.quantity}
                     </p>
                     <p className="text-terracotta-700 font-medium mt-1">
-                      {formatPrice(item.price)} each
+                      <PriceDisplay priceINR={item.price} /> each
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-earth-900">
-                      {formatPrice(item.price * item.quantity)}
+                      <PriceDisplay priceINR={item.price * item.quantity} />
                     </p>
                   </div>
                 </div>
@@ -233,12 +234,12 @@ export default async function OrderDetailPage({
             <div className="space-y-3">
               <div className="flex justify-between text-earth-600">
                 <span>Subtotal</span>
-                <span>{formatPrice(order.subtotal)}</span>
+                <span><PriceDisplay priceINR={order.subtotal} /></span>
               </div>
               {order.discount_amount > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Discount</span>
-                  <span>-{formatPrice(order.discount_amount)}</span>
+                  <span>-<PriceDisplay priceINR={order.discount_amount} /></span>
                 </div>
               )}
               <div className="flex justify-between text-earth-600">
@@ -247,13 +248,13 @@ export default async function OrderDetailPage({
                   {order.shipping_amount === 0 ? (
                     <span className="text-green-600">Free</span>
                   ) : (
-                    formatPrice(order.shipping_amount)
+                    <PriceDisplay priceINR={order.shipping_amount} />
                   )}
                 </span>
               </div>
               <div className="flex justify-between text-lg font-semibold text-earth-900 border-t border-earth-100 pt-3">
                 <span>Total</span>
-                <span>{formatPrice(order.total)}</span>
+                <span><PriceDisplay priceINR={order.total} /></span>
               </div>
             </div>
           </div>

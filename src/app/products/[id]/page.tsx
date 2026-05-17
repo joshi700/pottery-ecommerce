@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Star, Truck, RefreshCw, Shield } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { formatPrice } from "@/lib/constants";
 import AddToCartButton from "@/components/products/AddToCartButton";
 import ProductReviews from "@/components/products/ProductReviews";
+import PriceDisplay from "@/components/ui/PriceDisplay";
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
@@ -160,13 +160,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           {/* Price */}
           <div className="flex items-center gap-4 mb-6">
-            <span className="text-3xl font-bold text-terracotta-700">
-              {formatPrice(product.price)}
-            </span>
+            <PriceDisplay priceINR={product.price} className="text-3xl font-bold text-terracotta-700" />
             {product.compare_at_price && (
-              <span className="text-xl text-earth-400 line-through">
-                {formatPrice(product.compare_at_price)}
-              </span>
+              <PriceDisplay priceINR={product.compare_at_price} className="text-xl text-earth-400 line-through" />
             )}
           </div>
 
@@ -202,7 +198,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="mt-8 space-y-4">
             <div className="flex items-center gap-3 text-earth-600">
               <Truck className="w-5 h-5 text-terracotta-600" />
-              <span>Free shipping on orders over ₹2000</span>
+              <span>Free shipping on qualifying orders</span>
             </div>
             <div className="flex items-center gap-3 text-earth-600">
               <RefreshCw className="w-5 h-5 text-terracotta-600" />
@@ -267,9 +263,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <h3 className="font-medium text-earth-900 group-hover:text-terracotta-600 transition-colors">
                       {relatedProduct.name}
                     </h3>
-                    <p className="text-lg font-semibold text-terracotta-700 mt-1">
-                      {formatPrice(relatedProduct.price)}
-                    </p>
+                    <PriceDisplay priceINR={relatedProduct.price} className="text-lg font-semibold text-terracotta-700 mt-1 block" />
                   </div>
                 </div>
               </Link>

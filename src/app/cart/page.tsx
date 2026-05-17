@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
-import { formatPrice, SHIPPING_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { useCountryStore, COUNTRY_CONFIGS } from "@/store/country";
+import { usePrice } from "@/hooks/usePrice";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
@@ -21,13 +22,17 @@ export default function CartPage() {
 
   const { items, removeItem, updateQuantity, getSubtotal } = useCartStore();
   const { user } = useAuthStore();
+  const { country } = useCountryStore();
+  const { format } = usePrice();
+  const freeShippingThreshold = COUNTRY_CONFIGS.IN.freeShippingThreshold;
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const subtotal = getSubtotal();
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_RATE;
+  const shippingRate = COUNTRY_CONFIGS.IN.shippingRate;
+  const shipping = subtotal >= freeShippingThreshold ? 0 : shippingRate;
   const discount = appliedCoupon?.discount || 0;
   const total = subtotal + shipping - discount;
 
@@ -131,7 +136,7 @@ export default function CartPage() {
                   </h3>
                 </Link>
                 <p className="text-terracotta-700 font-semibold mt-1">
-                  {formatPrice(item.product.price)}
+                  {format(item.product.price)}
                 </p>
 
                 <div className="flex items-center justify-between mt-3">
@@ -175,7 +180,7 @@ export default function CartPage() {
               {/* Item Total */}
               <div className="text-right">
                 <p className="font-semibold text-earth-900">
-                  {formatPrice(item.product.price * item.quantity)}
+                  {format(item.product.price * item.quantity)}
                 </p>
               </div>
             </div>
@@ -232,7 +237,7 @@ export default function CartPage() {
             <div className="space-y-3 border-t border-earth-100 pt-4">
               <div className="flex justify-between text-earth-600">
                 <span>Subtotal</span>
-                <span>{formatPrice(subtotal)}</span>
+                <span>{format(subtotal)}</span>
               </div>
               <div className="flex justify-between text-earth-600">
                 <span>Shipping</span>
@@ -240,29 +245,29 @@ export default function CartPage() {
                   {shipping === 0 ? (
                     <span className="text-green-600">Free</span>
                   ) : (
-                    formatPrice(shipping)
+                    format(shipping)
                   )}
                 </span>
               </div>
               {appliedCoupon && (
                 <div className="flex justify-between text-green-600">
                   <span>Discount</span>
-                  <span>-{formatPrice(discount)}</span>
+                  <span>-{format(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-lg font-semibold text-earth-900 border-t border-earth-100 pt-3">
                 <span>Total</span>
-                <span>{formatPrice(total)}</span>
+                <span>{format(total)}</span>
               </div>
             </div>
 
             {/* Free Shipping Progress */}
-            {subtotal < FREE_SHIPPING_THRESHOLD && (
+            {subtotal < freeShippingThreshold && (
               <div className="mt-4 p-3 bg-terracotta-50 rounded-lg">
                 <p className="text-sm text-terracotta-700">
                   Add{" "}
                   <span className="font-semibold">
-                    {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)}
+                    {format(freeShippingThreshold - subtotal)}
                   </span>{" "}
                   more to get free shipping!
                 </p>
@@ -270,7 +275,7 @@ export default function CartPage() {
                   <div
                     className="h-full bg-terracotta-600 rounded-full transition-all duration-300"
                     style={{
-                      width: `${(subtotal / FREE_SHIPPING_THRESHOLD) * 100}%`,
+                      width: `${(subtotal / freeShippingThreshold) * 100}%`,
                     }}
                   ></div>
                 </div>

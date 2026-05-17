@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Package, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { formatPrice, ORDER_STATUS, PAYMENT_STATUS } from "@/lib/constants";
+import { ORDER_STATUS, PAYMENT_STATUS } from "@/lib/constants";
+import PriceDisplay from "@/components/ui/PriceDisplay";
 
 export default async function OrdersPage() {
   const supabase = await createClient();
@@ -131,7 +132,7 @@ export default async function OrdersPage() {
 
                   <div className="flex items-center gap-2">
                     <p className="font-semibold text-earth-900">
-                      {formatPrice(order.total)}
+                      <PriceDisplay priceINR={order.total} />
                     </p>
                     <ChevronRight className="w-5 h-5 text-earth-400" />
                   </div>

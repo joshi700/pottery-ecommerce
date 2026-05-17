@@ -1,8 +1,8 @@
 export const SITE_NAME = "Artisan Pottery";
 export const SITE_DESCRIPTION = "Handcrafted pottery made with love and tradition";
 
-export const SHIPPING_RATE = 99; // Flat rate shipping in INR
-export const FREE_SHIPPING_THRESHOLD = 2000; // Free shipping for orders above this amount
+export const SHIPPING_RATE = 99; // Default flat rate shipping in INR (overridden by country store)
+export const FREE_SHIPPING_THRESHOLD = 2000; // Default free shipping threshold in INR (overridden by country store)
 
 export const ORDER_STATUS = {
   pending: { label: "Pending", color: "bg-yellow-100 text-yellow-800" },

@@ -6,12 +6,9 @@ import { useRouter } from "next/navigation";
 import { CreditCard, MapPin, Loader2 } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
+import { useCountryStore, COUNTRY_CONFIGS, convertPrice } from "@/store/country";
+import { usePrice } from "@/hooks/usePrice";
 import { createClient } from "@/lib/supabase/client";
-import {
-  formatPrice,
-  SHIPPING_RATE,
-  FREE_SHIPPING_THRESHOLD,
-} from "@/lib/constants";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Address } from "@/types/database";
@@ -73,26 +70,35 @@ export default function CheckoutPage() {
   const supabase = createClient();
   const { items, getSubtotal, clearCart } = useCartStore();
   const { user, profile } = useAuthStore();
+  const { country } = useCountryStore();
+  const { format } = usePrice();
+  const countryConfig = COUNTRY_CONFIGS[country];
 
-  const subtotal = getSubtotal();
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_RATE;
-  const total = subtotal + shipping;
+  const subtotalINR = getSubtotal();
+  const shippingINR = subtotalINR >= COUNTRY_CONFIGS.IN.freeShippingThreshold ? 0 : COUNTRY_CONFIGS.IN.shippingRate;
+  const totalINR = subtotalINR + shippingINR;
+
+  const subtotal = convertPrice(subtotalINR, country);
+  const shipping = subtotalINR >= COUNTRY_CONFIGS.IN.freeShippingThreshold ? 0 : countryConfig.shippingRate;
+  const total = convertPrice(totalINR, country);
 
   useEffect(() => {
     setMounted(true);
-
-    // Load Razorpay script
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-    };
   }, []);
+
+  useEffect(() => {
+    if (country === "IN") {
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+      return () => {
+        if (document.body.contains(script)) {
+          document.body.removeChild(script);
+        }
+      };
+    }
+  }, [country]);
 
   useEffect(() => {
     if (user) {
@@ -159,74 +165,101 @@ export default function CheckoutPage() {
     setError("");
 
     try {
-      // Create Razorpay order
-      const response = await fetch("/api/payment/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: total,
-          items: items.map((item) => ({
-            product_id: item.product.id,
-            quantity: item.quantity,
-            price: item.product.price,
-          })),
-          shipping_address: selectedAddress,
-        }),
-      });
+      const orderItems = items.map((item) => ({
+        product_id: item.product.id,
+        quantity: item.quantity,
+        price: item.product.price,
+      }));
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to create order");
+      if (country === "IN") {
+        await handleRazorpayCheckout(orderItems);
+      } else {
+        await handleStripeCheckout(orderItems);
       }
-
-      // Initialize Razorpay
-      const options: RazorpayOptions = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
-        amount: data.amount,
-        currency: "INR",
-        name: "Artisan Pottery",
-        description: "Pottery Purchase",
-        order_id: data.razorpay_order_id,
-        handler: async function (response: RazorpayResponse) {
-          // Verify payment
-          const verifyResponse = await fetch("/api/payment/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              order_id: data.order_id,
-            }),
-          });
-
-          const verifyData = await verifyResponse.json();
-
-          if (verifyResponse.ok) {
-            clearCart();
-            router.push(`/orders/${data.order_id}?success=true`);
-          } else {
-            setError(verifyData.error || "Payment verification failed");
-          }
-        },
-        prefill: {
-          name: profile?.full_name || selectedAddress.full_name,
-          email: user.email || "",
-          contact: selectedAddress.phone,
-        },
-        theme: {
-          color: "#cf5633",
-        },
-      };
-
-      const razorpay = new window.Razorpay(options);
-      razorpay.open();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleRazorpayCheckout = async (orderItems: { product_id: string; quantity: number; price: number }[]) => {
+    const response = await fetch("/api/payment/create-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: totalINR,
+        items: orderItems,
+        shipping_address: selectedAddress,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to create order");
+    }
+
+    const options: RazorpayOptions = {
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
+      amount: data.amount,
+      currency: "INR",
+      name: "Artisan Pottery",
+      description: "Pottery Purchase",
+      order_id: data.razorpay_order_id,
+      handler: async function (response: RazorpayResponse) {
+        const verifyResponse = await fetch("/api/payment/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            order_id: data.order_id,
+          }),
+        });
+
+        const verifyData = await verifyResponse.json();
+
+        if (verifyResponse.ok) {
+          clearCart();
+          router.push(`/orders/${data.order_id}?success=true`);
+        } else {
+          setError(verifyData.error || "Payment verification failed");
+        }
+      },
+      prefill: {
+        name: profile?.full_name || selectedAddress!.full_name,
+        email: user!.email || "",
+        contact: selectedAddress!.phone,
+      },
+      theme: {
+        color: "#cf5633",
+      },
+    };
+
+    const razorpay = new window.Razorpay(options);
+    razorpay.open();
+  };
+
+  const handleStripeCheckout = async (orderItems: { product_id: string; quantity: number; price: number }[]) => {
+    const response = await fetch("/api/payment/create-stripe-session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: orderItems,
+        shipping_address: selectedAddress,
+        country,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to create checkout session");
+    }
+
+    window.location.href = data.checkout_url;
   };
 
   if (!mounted) {
@@ -405,10 +438,17 @@ export default function CheckoutPage() {
                 Payment Method
               </h2>
             </div>
-            <p className="text-earth-600">
-              Payment will be processed securely via Razorpay. You can pay using
-              Credit/Debit Card, UPI, Net Banking, or Wallets.
-            </p>
+            {country === "IN" ? (
+              <p className="text-earth-600">
+                Payment will be processed securely via Razorpay. You can pay using
+                Credit/Debit Card, UPI, Net Banking, or Wallets.
+              </p>
+            ) : (
+              <p className="text-earth-600">
+                Payment will be processed securely via Stripe. You can pay using
+                Credit/Debit Card.
+              </p>
+            )}
           </div>
         </div>
 
@@ -440,7 +480,7 @@ export default function CheckoutPage() {
                     </p>
                   </div>
                   <p className="text-sm font-medium text-earth-900">
-                    {formatPrice(item.product.price * item.quantity)}
+                    {format(item.product.price * item.quantity)}
                   </p>
                 </div>
               ))}
@@ -450,7 +490,7 @@ export default function CheckoutPage() {
             <div className="space-y-3 border-t border-earth-100 pt-4">
               <div className="flex justify-between text-earth-600">
                 <span>Subtotal</span>
-                <span>{formatPrice(subtotal)}</span>
+                <span>{format(subtotalINR)}</span>
               </div>
               <div className="flex justify-between text-earth-600">
                 <span>Shipping</span>
@@ -458,13 +498,13 @@ export default function CheckoutPage() {
                   {shipping === 0 ? (
                     <span className="text-green-600">Free</span>
                   ) : (
-                    formatPrice(shipping)
+                    format(shippingINR)
                   )}
                 </span>
               </div>
               <div className="flex justify-between text-lg font-semibold text-earth-900 border-t border-earth-100 pt-3">
                 <span>Total</span>
-                <span>{formatPrice(total)}</span>
+                <span>{format(totalINR)}</span>
               </div>
             </div>
 
@@ -476,7 +516,7 @@ export default function CheckoutPage() {
               isLoading={isLoading}
               disabled={!selectedAddress}
             >
-              Pay {formatPrice(total)}
+              Pay {format(totalINR)}
             </Button>
 
             <p className="text-xs text-earth-500 text-center mt-4">

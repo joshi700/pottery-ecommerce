@@ -1,8 +1,58 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-clay-50: #fdf8f6;
+  --color-clay-100: #f9ebe5;
+  --color-clay-200: #f3d5c8;
+  --color-clay-300: #e9b8a3;
+  --color-clay-400: #dc9275;
+  --color-clay-500: #c97a5a;
+  --color-clay-600: #b8624a;
+  --color-clay-700: #99503e;
+  --color-clay-800: #7d4437;
+  --color-clay-900: #673b31;
+  --color-clay-950: #371c18;
+
+  --color-terracotta-50: #fdf6f3;
+  --color-terracotta-100: #fceae4;
+  --color-terracotta-200: #fad8cc;
+  --color-terracotta-300: #f5bda8;
+  --color-terracotta-400: #ed9676;
+  --color-terracotta-500: #e2714d;
+  --color-terracotta-600: #cf5633;
+  --color-terracotta-700: #ad4528;
+  --color-terracotta-800: #8f3b25;
+  --color-terracotta-900: #773525;
+  --color-terracotta-950: #40180f;
+
+  --color-earth-50: #f8f6f4;
+  --color-earth-100: #efebe5;
+  --color-earth-200: #ded5ca;
+  --color-earth-300: #c9b9a7;
+  --color-earth-400: #b29883;
+  --color-earth-500: #a3826b;
+  --color-earth-600: #96735f;
+  --color-earth-700: #7d5e50;
+  --color-earth-800: #674e45;
+  --color-earth-900: #55423a;
+  --color-earth-950: #2d221e;
+
+  --color-sage-50: #f6f7f4;
+  --color-sage-100: #e9ece3;
+  --color-sage-200: #d3d9c9;
+  --color-sage-300: #b3bea3;
+  --color-sage-400: #929f7c;
+  --color-sage-500: #75835e;
+  --color-sage-600: #5b6849;
+  --color-sage-700: #48523b;
+  --color-sage-800: #3c4333;
+  --color-sage-900: #333a2d;
+  --color-sage-950: #1a1e16;
+
+  --font-serif: Georgia, Cambria, "Times New Roman", serif;
+  --font-display: "Playfair Display", Georgia, serif;
+}
 
 :root {
   --foreground-rgb: 55, 28, 24;
@@ -15,34 +65,32 @@ body {
   font-family: Georgia, Cambria, "Times New Roman", serif;
 }
 
-@layer components {
-  .btn-primary {
-    @apply bg-terracotta-600 hover:bg-terracotta-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
-  }
+@utility btn-primary {
+  @apply bg-terracotta-600 hover:bg-terracotta-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
 
-  .btn-secondary {
-    @apply bg-earth-200 hover:bg-earth-300 text-earth-900 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
-  }
+@utility btn-secondary {
+  @apply bg-earth-200 hover:bg-earth-300 text-earth-900 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
 
-  .btn-outline {
-    @apply border-2 border-terracotta-600 text-terracotta-600 hover:bg-terracotta-600 hover:text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
-  }
+@utility btn-outline {
+  @apply border-2 border-terracotta-600 text-terracotta-600 hover:bg-terracotta-600 hover:text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+}
 
-  .input-field {
-    @apply w-full px-4 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-terracotta-500 focus:border-transparent outline-none transition-all duration-200 bg-white;
-  }
+@utility input-field {
+  @apply w-full px-4 py-2 border border-earth-300 rounded-lg focus:ring-2 focus:ring-terracotta-500 focus:border-transparent outline-none transition-all duration-200 bg-white;
+}
 
-  .card {
-    @apply bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-200;
-  }
+@utility card {
+  @apply bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-200;
+}
 
-  .section-title {
-    @apply font-display text-3xl md:text-4xl font-semibold text-earth-900;
-  }
+@utility section-title {
+  @apply font-display text-3xl md:text-4xl font-semibold text-earth-900;
+}
 
-  .link-underline {
-    @apply relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-terracotta-600 hover:after:w-full after:transition-all after:duration-300;
-  }
+@utility link-underline {
+  @apply relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-terracotta-600 hover:after:w-full after:transition-all after:duration-300;
 }
 
 /* Custom scrollbar */
